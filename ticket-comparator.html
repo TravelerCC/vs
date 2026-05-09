@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>티켓 가격 비교</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --surface2: #f0efe9;
+  --border: #e2e0d8;
+  --border2: #cccac0;
+  --text: #1a1916;
+  --text2: #6b6860;
+  --text3: #9e9c96;
+  --accent: #d4521a;
+  --accent-light: #fdf0ea;
+  --accent-dark: #a83d0e;
+  --green: #2d7d4f;
+  --green-light: #edf7f1;
+  --blue: #1a5fd4;
+  --blue-light: #eaf0fd;
+  --mono: 'DM Mono', monospace;
+  --sans: 'Noto Sans KR', sans-serif;
+  --radius: 10px;
+  --radius-lg: 16px;
+}
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* NAV */
+nav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.nav-logo {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--text);
+  text-decoration: none;
+  padding: 1rem 0;
+  margin-right: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-logo span { color: var(--accent); }
+.nav-tabs { display: flex; gap: 0; flex: 1; }
+.nav-tab {
+  font-size: 13px;
+  color: var(--text2);
+  padding: 1rem 1.2rem;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.nav-tab:hover { color: var(--text); }
+.nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 500; }
+.nav-rate {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text2);
+  padding: 4px 10px;
+  background: var(--surface2);
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+/* LAYOUT */
+.main { max-width: 1100px; margin: 0 auto; padding: 2rem 2rem; }
+
+/* PAGE TITLES */
+.page-header {
+  margin-bottom: 2rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.page-header h1 { font-size: 24px; font-weight: 700; }
+.page-header p { font-size: 13px; color: var(--text2); margin-top: 2px; }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-family: var(--sans);
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border2);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-weight: 500;
+  text-decoration: none;
+}
+.btn:hover { background: var(--surface2); }
+.btn-accent {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.btn-accent:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+.btn-sm { padding: 5px 11px; font-size: 12px; }
+.btn-danger { color: #c0392b; border-color: #e8c4c0; }
+.btn-danger:hover { background: #fdf0ee; }
+
+/* COMPARISON PAGE */
+.product-hero {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.product-hero h2 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.product-hero .meta { font-size: 13px; color: var(--text2); display: flex; gap: 12px; flex-wrap: wrap; }
+.product-hero .meta span { display: flex; align-items: center; gap: 4px; }
+
+.product-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.product-tab {
+  font-size: 13px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  border: 1px solid var(--border2);
+  background: var(--surface);
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-weight: 400;
+}
+.product-tab:hover { border-color: var(--accent); color: var(--accent); }
+.product-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 500; }
+
+.platform-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 2rem;
+}
+
+.platform-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  transition: all 0.15s;
+  position: relative;
+}
+.platform-card:hover { border-color: var(--border2); }
+.platform-card.best-price { border: 2px solid var(--accent); }
+.best-tag {
+  position: absolute;
+  top: 10px; right: 10px;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--accent-light);
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.platform-name {
+  font-size: 12px;
+  color: var(--text2);
+  margin-bottom: 8px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.platform-price-krw {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+}
+.platform-price-orig {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 2px;
+}
+.perks-list {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.perk-item {
+  font-size: 11px;
+  color: var(--text2);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.perk-icon { color: var(--green); font-size: 12px; }
+.buy-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 8px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border2);
+  background: transparent;
+  font-size: 12px;
+  color: var(--text);
+  text-decoration: none;
+  transition: all 0.15s;
+  font-family: var(--sans);
+  cursor: pointer;
+}
+.buy-link:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* PRODUCT LIST PAGE */
+.product-list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+.product-list-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  transition: all 0.15s;
+  cursor: pointer;
+}
+.product-list-card:hover { border-color: var(--border2); transform: translateY(-1px); }
+.plc-category {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text3);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.plc-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.plc-venue { font-size: 12px; color: var(--text2); margin-bottom: 12px; display: flex; align-items: center; gap: 4px; }
+.plc-stats { display: flex; gap: 10px; }
+.plc-stat { font-size: 11px; color: var(--text2); display: flex; align-items: center; gap: 3px; }
+.plc-actions { display: flex; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+/* ADMIN / EDITOR */
+.editor-layout { display: grid; grid-template-columns: 300px 1fr; gap: 1.5rem; align-items: start; }
+@media (max-width: 768px) { .editor-layout { grid-template-columns: 1fr; } }
+
+.editor-sidebar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  position: sticky;
+  top: 65px;
+}
+.editor-sidebar-header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.editor-sidebar-item {
+  padding: 0.75rem 1.25rem;
+  font-size: 13px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.1s;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.editor-sidebar-item:hover { background: var(--surface2); }
+.editor-sidebar-item.active { background: var(--accent-light); color: var(--accent); font-weight: 500; }
+.editor-sidebar-item .item-label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-right: 8px; }
+.editor-sidebar-add {
+  padding: 0.75rem 1.25rem;
+  font-size: 13px;
+  color: var(--accent);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 500;
+  transition: background 0.1s;
+}
+.editor-sidebar-add:hover { background: var(--accent-light); }
+
+.editor-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.editor-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+}
+.editor-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 1rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group label { font-size: 12px; color: var(--text2); font-weight: 500; }
+.form-group input, .form-group select, .form-group textarea {
+  font-size: 13px;
+  font-family: var(--sans);
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border2);
+  background: var(--surface);
+  color: var(--text);
+  transition: border-color 0.15s;
+  width: 100%;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.form-group.full { grid-column: 1 / -1; }
+
+.platform-editor-row {
+  display: grid;
+  grid-template-columns: 1fr 80px 100px auto auto;
+  gap: 8px;
+  align-items: end;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.platform-editor-row:last-of-type { border-bottom: none; }
+.platform-editor-row label { font-size: 11px; color: var(--text2); display: block; margin-bottom: 3px; }
+.platform-editor-row input, .platform-editor-row select {
+  font-size: 13px;
+  font-family: var(--sans);
+  padding: 6px 8px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border2);
+  background: var(--surface);
+  color: var(--text);
+  width: 100%;
+}
+.perks-input { font-size: 12px; }
+
+.add-platform-btn {
+  font-size: 12px;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 6px 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+  background: none;
+  border: none;
+  font-family: var(--sans);
+}
+.add-platform-btn:hover { text-decoration: underline; }
+
+.editor-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 0.5rem;
+}
+.save-indicator {
+  font-size: 12px;
+  color: var(--green);
+  display: none;
+  align-items: center;
+  gap: 4px;
+}
+.save-indicator.show { display: flex; }
+
+/* DISCLAIMER */
+.disclaimer {
+  font-size: 11px;
+  color: var(--text3);
+  padding: 1.5rem 0 0.5rem;
+  line-height: 1.7;
+  border-top: 1px solid var(--border);
+  margin-top: 2rem;
+}
+
+/* EMPTY STATE */
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: var(--text2);
+}
+.empty-state svg { margin-bottom: 1rem; opacity: 0.3; }
+.empty-state h3 { font-size: 16px; margin-bottom: 6px; }
+.empty-state p { font-size: 13px; }
+
+/* BADGE */
+.badge {
+  display: inline-block;
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  font-weight: 700;
+}
+.badge-gray { background: var(--surface2); color: var(--text2); }
+.badge-blue { background: var(--blue-light); color: var(--blue); }
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  nav { padding: 0 1rem; }
+  .main { padding: 1.25rem 1rem; }
+  .platform-grid { grid-template-columns: 1fr 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .form-row.three { grid-template-columns: 1fr; }
+  .platform-editor-row { grid-template-columns: 1fr 70px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#">🎫 <span>티켓</span>비교</a>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="showPage('compare')">가격 비교</div>
+    <div class="nav-tab" onclick="showPage('products')">상품 목록</div>
+    <div class="nav-tab" onclick="showPage('admin')">관리자</div>
+  </div>
+  <div class="nav-rate" id="navRate">환율 로딩 중...</div>
+</nav>
+
+<div class="main">
+
+  <!-- ===== COMPARE PAGE ===== -->
+  <div id="page-compare">
+    <div class="page-header">
+      <div>
+        <h1>가격 비교</h1>
+        <p>실시간 환율 기준 · 최저가 자동 표시</p>
+      </div>
+    </div>
+
+    <div id="compareProductTabs" class="product-tabs"></div>
+
+    <div id="compareContent">
+      <div class="empty-state">
+        <h3>상품을 먼저 추가해주세요</h3>
+        <p>관리자 탭에서 상품과 플랫폼 가격을 입력하세요</p>
+      </div>
+    </div>
+
+    <p class="disclaimer">* 가격은 실시간 환율 기준이며 실제 사이트와 다를 수 있습니다. 구매 전 반드시 최종 금액을 확인하세요. 이 페이지의 링크는 제휴 링크를 포함합니다.</p>
+  </div>
+
+  <!-- ===== PRODUCTS PAGE ===== -->
+  <div id="page-products" style="display:none">
+    <div class="page-header">
+      <div>
+        <h1>상품 목록</h1>
+        <p>등록된 모든 티켓 상품</p>
+      </div>
+      <button class="btn btn-accent" onclick="showPage('admin')">+ 상품 추가</button>
+    </div>
+    <div id="productListGrid" class="product-list-grid"></div>
+  </div>
+
+  <!-- ===== ADMIN PAGE ===== -->
+  <div id="page-admin" style="display:none">
+    <div class="page-header">
+      <div>
+        <h1>관리자</h1>
+        <p>상품 및 플랫폼 가격 관리</p>
+      </div>
+    </div>
+    <div class="editor-layout">
+      <div class="editor-sidebar">
+        <div class="editor-sidebar-header">상품 목록</div>
+        <div id="adminSidebarList"></div>
+        <div class="editor-sidebar-add" onclick="addNewProduct()">+ 새 상품 추가</div>
+      </div>
+      <div class="editor-main" id="adminEditorMain">
+        <div class="empty-state" style="padding:3rem 1rem">
+          <h3>상품을 선택하거나 추가하세요</h3>
+          <p>왼쪽에서 상품을 선택하면 편집할 수 있어요</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const STORAGE_KEY = 'ticketComparatorData_v2';
+
+const DEFAULT_DATA = {
+  products: [
+    {
+      id: 'usj',
+      name: 'USJ (유니버셜 스튜디오 재팬)',
+      venue: '오사카, 일본',
+      category: '테마파크',
+      variants: [
+        { id: 'v1', label: '1일권' },
+        { id: 'v2', label: '1.5일권' },
+        { id: 'v3', label: '2일권' },
+      ],
+      platforms: [
+        { id: 'p1', name: 'KKday', currency: 'JPY', prices: { v1: 8800, v2: 12500, v3: 16300 }, perks: '즉시 발권, 한국어 지원', url: 'https://www.kkday.com/ko/product/10088' },
+        { id: 'p2', name: '클룩', currency: 'JPY', prices: { v1: 8600, v2: 12200, v3: 15900 }, perks: '모바일 티켓, 취소 가능', url: 'https://www.klook.com/ko/activity/381-universal-studios-japan-osaka/' },
+        { id: 'p3', name: '마이리얼트립', currency: 'KRW', prices: { v1: 88000, v2: 128000, v3: 168000 }, perks: '국내 CS, 환불 보장', url: 'https://www.myrealtrip.com/offers/51234' },
+        { id: 'p4', name: '트립닷컴', currency: 'JPY', prices: { v1: 9200, v2: 13100, v3: 16800 }, perks: '포인트 적립, 24h 고객센터', url: 'https://kr.trip.com/ticket/osaka-1234' },
+      ]
+    },
+    {
+      id: 'disney_tokyo',
+      name: '도쿄 디즈니랜드',
+      venue: '도쿄, 일본',
+      category: '테마파크',
+      variants: [
+        { id: 'v1', label: '1일권 (평일)' },
+        { id: 'v2', label: '1일권 (주말)' },
+      ],
+      platforms: [
+        { id: 'p1', name: 'KKday', currency: 'JPY', prices: { v1: 7900, v2: 9400 }, perks: '즉시 발권, 한국어 지원', url: 'https://www.kkday.com' },
+        { id: 'p2', name: '클룩', currency: 'JPY', prices: { v1: 7700, v2: 9200 }, perks: '모바일 티켓', url: 'https://www.klook.com' },
+        { id: 'p3', name: '마이리얼트립', currency: 'KRW', prices: { v1: 82000, v2: 98000 }, perks: '국내 CS', url: 'https://www.myrealtrip.com' },
+      ]
+    }
+  ]
+};
+
+let appData = loadData();
+let rates = { JPY: 9.3, USD: 1370 };
+let currentProductId = appData.products[0]?.id || null;
+let currentVariantId = null;
+let adminSelectedId = null;
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+}
+
+// ─── RATES ───────────────────────────────────────────────────────────────────
+async function fetchRates() {
+  try {
+    const r = await fetch('https://api.frankfurter.app/latest?from=JPY&to=KRW');
+    const d = await r.json();
+    if (d.rates?.KRW) {
+      rates.JPY = d.rates.KRW;
+    }
+    const r2 = await fetch('https://api.frankfurter.app/latest?from=USD&to=KRW');
+    const d2 = await r2.json();
+    if (d2.rates?.KRW) rates.USD = d2.rates.KRW;
+  } catch(e) {}
+  document.getElementById('navRate').textContent = `JPY ${rates.JPY.toFixed(1)} · USD ${Math.round(rates.USD)}`;
+  renderCompare();
+}
+
+function toKRW(price, currency) {
+  if (currency === 'KRW') return price;
+  if (currency === 'JPY') return Math.round(price * rates.JPY);
+  if (currency === 'USD') return Math.round(price * rates.USD);
+  return price;
+}
+
+function fmt(n) { return Math.round(n).toLocaleString('ko-KR'); }
+
+// ─── PAGE ROUTING ─────────────────────────────────────────────────────────────
+function showPage(p) {
+  ['compare','products','admin'].forEach(id => {
+    document.getElementById('page-'+id).style.display = id === p ? '' : 'none';
+  });
+  document.querySelectorAll('.nav-tab').forEach((t,i) => {
+    t.classList.toggle('active', ['compare','products','admin'][i] === p);
+  });
+  if (p === 'compare') renderCompare();
+  if (p === 'products') renderProductList();
+  if (p === 'admin') renderAdmin();
+}
+
+// ─── COMPARE PAGE ────────────────────────────────────────────────────────────
+function renderCompare() {
+  const tabs = document.getElementById('compareProductTabs');
+  const content = document.getElementById('compareContent');
+  const products = appData.products;
+
+  if (!products.length) {
+    tabs.innerHTML = '';
+    content.innerHTML = `<div class="empty-state"><h3>상품이 없습니다</h3><p>관리자 탭에서 상품을 추가해주세요</p></div>`;
+    return;
+  }
+
+  if (!products.find(p => p.id === currentProductId)) currentProductId = products[0].id;
+  const product = products.find(p => p.id === currentProductId);
+
+  tabs.innerHTML = products.map(p =>
+    `<div class="product-tab ${p.id === currentProductId ? 'active' : ''}" onclick="selectCompareProduct('${p.id}')">${p.name}</div>`
+  ).join('');
+
+  if (!product.variants.find(v => v.id === currentVariantId)) currentVariantId = product.variants[0]?.id;
+
+  const variantTabs = product.variants.map(v =>
+    `<div class="product-tab ${v.id === currentVariantId ? 'active' : ''}" style="font-size:12px;padding:5px 12px" onclick="selectVariant('${v.id}')">${v.label}</div>`
+  ).join('');
+
+  const krwPrices = product.platforms.map(pl => toKRW(pl.prices[currentVariantId] || 0, pl.currency));
+  const minKrw = Math.min(...krwPrices.filter(x => x > 0));
+
+  const cards = product.platforms.map((pl, i) => {
+    const krw = krwPrices[i];
+    if (!krw) return '';
+    const isBest = krw === minKrw;
+    const origLabel = pl.currency !== 'KRW'
+      ? `${pl.currency === 'JPY' ? '¥' : '$'}${fmt(pl.prices[currentVariantId] || 0)} 기준`
+      : '';
+    const perks = (pl.perks || '').split(',').map(s => s.trim()).filter(Boolean);
+    return `<div class="platform-card ${isBest ? 'best-price' : ''}">
+      ${isBest ? '<div class="best-tag">최저가</div>' : ''}
+      <div class="platform-name">🏪 ${pl.name}</div>
+      <div class="platform-price-krw">₩${fmt(krw)}</div>
+      ${origLabel ? `<div class="platform-price-orig">${origLabel}</div>` : ''}
+      <div class="perks-list">${perks.map(pk => `<div class="perk-item"><span class="perk-icon">✓</span>${pk}</div>`).join('')}</div>
+      <a class="buy-link" href="${pl.url}" target="_blank" rel="nofollow">구매하기 →</a>
+    </div>`;
+  }).join('');
+
+  content.innerHTML = `
+    <div class="product-hero">
+      <h2>${product.name}</h2>
+      <div class="meta">
+        <span>📍 ${product.venue}</span>
+        <span class="badge badge-gray">${product.category}</span>
+        <span class="badge badge-blue">${product.platforms.length}개 플랫폼 비교</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.25rem">${variantTabs}</div>
+    <div class="platform-grid">${cards || '<div class="empty-state"><h3>플랫폼 정보 없음</h3></div>'}</div>`;
+}
+
+function selectCompareProduct(id) {
+  currentProductId = id;
+  currentVariantId = null;
+  renderCompare();
+}
+function selectVariant(id) {
+  currentVariantId = id;
+  renderCompare();
+}
+
+// ─── PRODUCT LIST PAGE ───────────────────────────────────────────────────────
+function renderProductList() {
+  const grid = document.getElementById('productListGrid');
+  if (!appData.products.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><h3>등록된 상품이 없습니다</h3><p>관리자 탭에서 추가해주세요</p></div>`;
+    return;
+  }
+  grid.innerHTML = appData.products.map(p => {
+    const varCount = p.variants.length;
+    const plCount = p.platforms.length;
+    return `<div class="product-list-card" onclick="goToCompare('${p.id}')">
+      <div class="plc-category">${p.category}</div>
+      <div class="plc-name">${p.name}</div>
+      <div class="plc-venue">📍 ${p.venue}</div>
+      <div class="plc-stats">
+        <div class="plc-stat">🎫 ${varCount}종</div>
+        <div class="plc-stat">🏪 ${plCount}개 플랫폼</div>
+      </div>
+      <div class="plc-actions">
+        <button class="btn btn-sm" onclick="event.stopPropagation();goToCompare('${p.id}')">가격 보기</button>
+        <button class="btn btn-sm" onclick="event.stopPropagation();editProduct('${p.id}')">편집</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function goToCompare(id) {
+  currentProductId = id;
+  currentVariantId = null;
+  showPage('compare');
+}
+function editProduct(id) {
+  adminSelectedId = id;
+  showPage('admin');
+}
+
+// ─── ADMIN PAGE ───────────────────────────────────────────────────────────────
+function renderAdmin() {
+  renderAdminSidebar();
+  if (adminSelectedId) renderAdminEditor(adminSelectedId);
+}
+
+function renderAdminSidebar() {
+  const list = document.getElementById('adminSidebarList');
+  list.innerHTML = appData.products.map(p =>
+    `<div class="editor-sidebar-item ${p.id === adminSelectedId ? 'active' : ''}" onclick="selectAdminProduct('${p.id}')">
+      <span class="item-label">${p.name}</span>
+      <span class="badge badge-gray" style="font-size:10px;flex-shrink:0">${p.variants.length}종</span>
+    </div>`
+  ).join('');
+}
+
+function selectAdminProduct(id) {
+  adminSelectedId = id;
+  renderAdminSidebar();
+  renderAdminEditor(id);
+}
+
+function addNewProduct() {
+  const newId = 'product_' + Date.now();
+  const newProduct = {
+    id: newId,
+    name: '새 상품',
+    venue: '',
+    category: '테마파크',
+    variants: [{ id: 'v1', label: '1일권' }],
+    platforms: [
+      { id: 'p1', name: 'KKday', currency: 'JPY', prices: { v1: 0 }, perks: '', url: '' },
+      { id: 'p2', name: '클룩', currency: 'JPY', prices: { v1: 0 }, perks: '', url: '' },
+    ]
+  };
+  appData.products.push(newProduct);
+  saveData();
+  adminSelectedId = newId;
+  renderAdminSidebar();
+  renderAdminEditor(newId);
+}
+
+function renderAdminEditor(productId) {
+  const product = appData.products.find(p => p.id === productId);
+  if (!product) return;
+  const main = document.getElementById('adminEditorMain');
+
+  const variantRows = product.variants.map((v, vi) => `
+    <div class="form-row" id="variantRow_${vi}" style="align-items:end">
+      <div class="form-group">
+        ${vi === 0 ? '<label>종류 이름 (예: 1일권, 어른)</label>' : ''}
+        <input type="text" value="${v.label}" oninput="updateVariant(${vi},'label',this.value)" placeholder="종류 이름" />
+      </div>
+      <div class="form-group" style="flex:0 0 auto">
+        ${vi === 0 ? '<label>&nbsp;</label>' : ''}
+        <button class="btn btn-sm btn-danger" onclick="removeVariant(${vi})">삭제</button>
+      </div>
+    </div>`).join('');
+
+  const platformRows = product.platforms.map((pl, pi) => {
+    const priceInputs = product.variants.map(v =>
+      `<div class="form-group">
+        <label>${v.label} 가격 (${pl.currency})</label>
+        <input type="number" value="${pl.prices[v.id] || 0}" oninput="updatePlatformPrice(${pi},'${v.id}',this.value)" />
+      </div>`
+    ).join('');
+
+    return `<div class="editor-card" style="margin-bottom:0">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+        <h3>🏪 ${pl.name}</h3>
+        <button class="btn btn-sm btn-danger" onclick="removePlatform(${pi})">삭제</button>
+      </div>
+      <div class="form-row" style="margin-bottom:12px">
+        <div class="form-group">
+          <label>플랫폼 이름</label>
+          <input type="text" value="${pl.name}" oninput="updatePlatform(${pi},'name',this.value)" />
+        </div>
+        <div class="form-group">
+          <label>통화</label>
+          <select onchange="updatePlatform(${pi},'currency',this.value)">
+            <option value="KRW" ${pl.currency==='KRW'?'selected':''}>KRW (원)</option>
+            <option value="JPY" ${pl.currency==='JPY'?'selected':''}>JPY (엔)</option>
+            <option value="USD" ${pl.currency==='USD'?'selected':''}>USD (달러)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row three" style="margin-bottom:12px">${priceInputs}</div>
+      <div class="form-row" style="margin-bottom:12px">
+        <div class="form-group full">
+          <label>제휴 링크 URL</label>
+          <input type="url" value="${pl.url}" oninput="updatePlatform(${pi},'url',this.value)" placeholder="https://..." />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>혜택 (쉼표로 구분)</label>
+        <input type="text" value="${pl.perks}" oninput="updatePlatform(${pi},'perks',this.value)" placeholder="즉시 발권, 한국어 지원" />
+      </div>
+    </div>`;
+  }).join('<div style="height:10px"></div>');
+
+  main.innerHTML = `
+    <div class="editor-card">
+      <h3>기본 정보</h3>
+      <div class="form-row" style="margin-bottom:12px">
+        <div class="form-group full">
+          <label>상품명</label>
+          <input type="text" id="fieldName" value="${product.name}" oninput="updateProductField('name',this.value)" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>장소 / 위치</label>
+          <input type="text" id="fieldVenue" value="${product.venue}" oninput="updateProductField('venue',this.value)" />
+        </div>
+        <div class="form-group">
+          <label>카테고리</label>
+          <select id="fieldCategory" onchange="updateProductField('category',this.value)">
+            <option ${product.category==='테마파크'?'selected':''}>테마파크</option>
+            <option ${product.category==='박물관/미술관'?'selected':''}>박물관/미술관</option>
+            <option ${product.category==='공연/이벤트'?'selected':''}>공연/이벤트</option>
+            <option ${product.category==='투어/체험'?'selected':''}>투어/체험</option>
+            <option ${product.category==='교통'?'selected':''}>교통</option>
+            <option ${product.category==='기타'?'selected':''}>기타</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="editor-card">
+      <h3>티켓 종류</h3>
+      <div id="variantList">${variantRows}</div>
+      <button class="add-platform-btn" onclick="addVariant()" style="margin-top:8px">+ 종류 추가</button>
+    </div>
+
+    <div id="platformList">${platformRows}</div>
+
+    <button class="add-platform-btn btn" onclick="addPlatform()" style="margin-top:0">+ 플랫폼 추가</button>
+
+    <div class="editor-actions">
+      <span class="save-indicator" id="saveIndicator">✓ 저장됨</span>
+      <button class="btn btn-danger btn-sm" onclick="deleteProduct('${productId}')">상품 삭제</button>
+      <button class="btn btn-accent" onclick="autoSave()">저장 및 반영</button>
+    </div>`;
+}
+
+// ─── ADMIN MUTATIONS ─────────────────────────────────────────────────────────
+function getAdminProduct() {
+  return appData.products.find(p => p.id === adminSelectedId);
+}
+
+function updateProductField(field, value) {
+  const p = getAdminProduct();
+  if (p) p[field] = value;
+}
+
+function updateVariant(vi, field, value) {
+  const p = getAdminProduct();
+  if (p?.variants[vi]) p.variants[vi][field] = value;
+}
+
+function addVariant() {
+  const p = getAdminProduct();
+  if (!p) return;
+  const newId = 'v' + Date.now();
+  p.variants.push({ id: newId, label: '새 종류' });
+  p.platforms.forEach(pl => pl.prices[newId] = 0);
+  autoSave();
+  renderAdminEditor(adminSelectedId);
+}
+
+function removeVariant(vi) {
+  const p = getAdminProduct();
+  if (!p || p.variants.length <= 1) { alert('최소 1개 종류는 있어야 합니다.'); return; }
+  const vid = p.variants[vi].id;
+  p.variants.splice(vi, 1);
+  p.platforms.forEach(pl => delete pl.prices[vid]);
+  autoSave();
+  renderAdminEditor(adminSelectedId);
+}
+
+function updatePlatform(pi, field, value) {
+  const p = getAdminProduct();
+  if (p?.platforms[pi]) p.platforms[pi][field] = value;
+}
+
+function updatePlatformPrice(pi, variantId, value) {
+  const p = getAdminProduct();
+  if (p?.platforms[pi]) p.platforms[pi].prices[variantId] = parseFloat(value) || 0;
+}
+
+function addPlatform() {
+  const p = getAdminProduct();
+  if (!p) return;
+  const newId = 'p' + Date.now();
+  const prices = {};
+  p.variants.forEach(v => prices[v.id] = 0);
+  p.platforms.push({ id: newId, name: '새 플랫폼', currency: 'JPY', prices, perks: '', url: '' });
+  autoSave();
+  renderAdminEditor(adminSelectedId);
+}
+
+function removePlatform(pi) {
+  const p = getAdminProduct();
+  if (!p || p.platforms.length <= 1) { alert('최소 1개 플랫폼은 있어야 합니다.'); return; }
+  if (!confirm('이 플랫폼을 삭제할까요?')) return;
+  p.platforms.splice(pi, 1);
+  autoSave();
+  renderAdminEditor(adminSelectedId);
+}
+
+function deleteProduct(id) {
+  if (!confirm('이 상품을 삭제할까요? 되돌릴 수 없습니다.')) return;
+  appData.products = appData.products.filter(p => p.id !== id);
+  adminSelectedId = appData.products[0]?.id || null;
+  saveData();
+  renderAdmin();
+  if (!adminSelectedId) {
+    document.getElementById('adminEditorMain').innerHTML = `<div class="empty-state" style="padding:3rem 1rem"><h3>상품을 선택하거나 추가하세요</h3></div>`;
+  }
+}
+
+function autoSave() {
+  saveData();
+  renderAdminSidebar();
+  const ind = document.getElementById('saveIndicator');
+  if (ind) { ind.classList.add('show'); setTimeout(() => ind.classList.remove('show'), 2000); }
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+fetchRates();
+renderCompare();
+</script>
+</body>
+</html>
